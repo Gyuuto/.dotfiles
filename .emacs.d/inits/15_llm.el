@@ -14,8 +14,9 @@
                      :host (my/llm-server-host server)
                      :stream t
                      :models (my/llm-server-model server)
-                     :protocol "http"
+                     :protocol "https"
                      :endpoint "/v1/chat/completions"
+                     :key (my/llm-server-api-key server)
                      :request-params '(:options (:num_ctx 16384)))))
 
   (let* ((server my/llm-server-latest-chat))
@@ -23,8 +24,9 @@
       :host (my/llm-server-host server)
       :stream t
       :models (my/llm-server-model server)
-      :protocol "http"
+      :protocol "https"
       :endpoint "/v1/chat/completions"
+      :key (my/llm-server-api-key server)
       :request-params '(:options (:num_ctx 8192))))
 
   (let* ((server my/llm-server-latest-light-coder))
@@ -32,17 +34,19 @@
       :host (my/llm-server-host server)
       :stream t
       :models (my/llm-server-model server)
-      :protocol "http"
+      :protocol "https"
       :endpoint "/v1/chat/completions"
+      :key (my/llm-server-api-key server)
       :request-params '(:options (:num_ctx 16384))))
 
   (let* ((server my/llm-server-latest-coder))
-    (gptel-make-ollama "latest-coder"
+    (gptel-make-openai "latest-coder"
       :host (my/llm-server-host server)
       :stream t
       :models (my/llm-server-model server)
-      :protocol "http"
+      :protocol "https"
       :endpoint "/v1/chat/completions"
+      :key (my/llm-server-api-key server)
       :request-params '(:options (:num_ctx 8192))))
 
   (setq gptel-directives
