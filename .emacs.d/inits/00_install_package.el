@@ -77,6 +77,7 @@
     ;; aidermacs
     eca
     minuet
+    agent-shell
 
     ;;; etc
     yatex
