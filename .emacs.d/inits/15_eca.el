@@ -20,3 +20,8 @@
 (with-eval-after-load 'eca-chat
   (set-face-attribute 'eca-chat-option-value-face
                       nil :foreground "#e0e0e0" :weight 'bold))
+
+;; set default model for .eca/config.json
+(setenv "ECA_CHAT_DEFAULT_MODEL" "")
+(setenv "ECA_REWRITE_DEFAULT_MODEL" "")
+(setenv "ECA_COMPLETION_DEFAULT_MODEL" "")

@@ -2,7 +2,7 @@
     "providers": {
         "ollama": {"url": "http://localhost:11434"}
     },
-    "defaultModel": null, // let ECA decides the default model.
+    "defaultModel": "${env:ECA_CHAT_DEFAULT_MODEL}", // let ECA decides the default model.
     "netrcFile": null, // search ~/.netrc or ~/_netrc when null.
     "hooks": {},
     "rules" : [],
@@ -193,6 +193,10 @@
             "maxEntriesPerDir": 50
         }
     },
+    "rewrite": {
+        "model": "${env:ECA_REWRITE_DEFAULT_MODEL}",
+        "fullFileMaxLines": "1000"
+    },
     "prompts": {
         "chat": "${classpath:prompts/code_agent.md}", // default to code agent
         "chatTitle": "${classpath:prompts/title.md}",
@@ -202,6 +206,6 @@
         "rewrite": "${classpath:prompts/rewrite.md}"
     },
     "completion": {
-        "model": ""
+        "model": "${env:ECA_COMPLETION_DEFAULT_MODEL}"
     }
 }
