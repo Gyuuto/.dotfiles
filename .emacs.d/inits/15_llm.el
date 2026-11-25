@@ -54,7 +54,7 @@
 
   (global-set-key (kbd "C-c g") 'gptel-menu)
   (global-set-key (kbd "C-c RET") 'gptel-send)
-  (global-set-key (kbd "C-c r") 'gptel-rewrite)
+  ;; (global-set-key (kbd "C-c r") 'gptel-rewrite)
 
   ;; ;; add-on
   ;; (require 'gptel-autocomplete)
