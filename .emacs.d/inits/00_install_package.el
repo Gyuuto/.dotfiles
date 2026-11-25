@@ -19,6 +19,7 @@
     typescript-mode
     csharp-mode
     dockerfile-mode
+    powershell
 
     ;;; useful for programming
     smart-compile
