@@ -58,7 +58,7 @@ OpenMOSS のオープンウェイト画像生成モデル **MOSS-Image** 系（M
 
 **注意**: テンプレ複製のノード既定値には TE を `qwen3.5_9b_int8_convrot.safetensors`、VAE を `flux2-vae.safetensors` として参照するものがある（自リポジトリ実測・ローカル）。**実際にダウンロードしたファイル名と照合してローダーを合わせる**こと。存在しないファイル名が残っていても UI 上はエラーにならないことがある。実機構成の稼働実績（2026-12-03 ローカル）: SFT int8 DiT + TE `qwen3.5_9b_int8_convrot.safetensors` + VAE `flux2-vae.safetensors`（`_small` 無し）の組合せでロード・生成成功（25 / 2.5 / er_sde）。
 
-**当リポジトリのファイル**（`MOSS-Image/`）: 簡略版 `moss_image_t2i_comfyui_20261128.json`（ネイティブノードのみ・テンプレ既定 25/2.5/er_sde 適用済み）、公式テンプレ写し `moss_image_t2i_official_comfyui_20261128.json` / `moss_image_layout_comfyui_20261128.json`（サブグラフ完結版・PE・箱描画・SLG 経路込み）。Base / Edit / ColorDepth の完全版は Template ライブラリで「MOSS-Image」と検索するか Comfy-Org/workflow_templates の `templates/image_moss_image_{base_t2i,base_t2i_bboxes,edit,color_depth_control}.json` から取得（ローカル則）。
+**当リポジトリのファイル**（`MOSS-Image/`）: 簡略版 `moss_image_t2i_comfyui.json`（ネイティブノードのみ・テンプレ既定 25/2.5/er_sde 適用済み）、公式テンプレ写し `moss_image_t2i_official_comfyui_20261128.json`（実機再保存・初回ラン設定保持の現行版）/ `moss_image_t2i_official_comfyui.json` / `moss_image_layout_comfyui.json`（2026-12-03 に旧 `_20261128` 名から rename。サブグラフ完結版・PE・箱描画・SLG 経路込み）。Base / Edit / ColorDepth の完全版は Template ライブラリで「MOSS-Image」と検索するか Comfy-Org/workflow_templates の `templates/image_moss_image_{base_t2i,base_t2i_bboxes,edit,color_depth_control}.json` から取得（ローカル則）。
 
 ## 2. プロンプト形式の基本（キャプションスタイル）
 
@@ -115,6 +115,7 @@ OpenMOSS のオープンウェイト画像生成モデル **MOSS-Image** 系（M
 
 - `summary.caption`: 全体の場面・スタイルの説明（**ここが本文。items の caption より先に読まれる前提で全体像を書く**）。`meta` / `canvas` は補助フィールド（公式例に存在。省略系も簡略版 Note では許容と記載）。
 - `items[]`: 要素ごとに `label`（`text` / `object` / `character`）+ `caption`（要素の説明）+ `bbox`。文字を描く要素は `text` に描く語を指定（公式）。
+- GUI の箱 type が `label` の編集点だが、**公式フロントエンド 1.57.4 の `WidgetBoundingBoxes` バンドルをソース直接確認した範囲では canvas の type は `obj` / `text` の二択のみ（`character` 選択肢なし。非 text 箱は obj として保存）**。type 切替は**箱選択後のみキャンバス上部ヘッダーに obj/text の 2 ボタンタブとして表示**（未選択では出ない）。type=text のとき text 入力欄表示・箱 dblclick でインライン編集、**Delete / Backspace で選択箱削除**、alt+click で重なり箱循環選択、新規箱は obj 既定。人要素の `label: "character"`（初回ラン実測）は `MOSSImageLayoutPrompt` backend 側の下流変換で、obj → object/character の分類規則は未検証（生成 PNG を ComfyUI にドロップして Inspector で実出力を確認）
 - `bbox_format: "yxyx"`: `[y_min, x_min, y_max, x_max]`（公式）。
 - `bbox_coord_space: "abs_centralized"`: **キャンバス中心基準の実ピクセル座標**。x は右に増加、y は下に増加。1024×1024 なら各軸 −512〜+512。通常の左上原点座標から **W/2、H/2 を引いて変換**（公式）。（SDXL 系プロンプトツール相対の「0〜1 相対座標」との対比で、公式は「解像度・アスペクト比を超えた制御には絶対ピクセル座標が適する」と明記）
 - **`bbox` は要求する出力寸法と一致させる**。Gradio/ComfyUI では prompt の JSON と生成 size を同じに（公式）。サイズを変えたら箱の座標も書き換える（公式: 寸法変更だけでは箱は再スケールされない）。
@@ -129,7 +130,14 @@ OpenMOSS のオープンウェイト画像生成モデル **MOSS-Image** 系（M
 公式変換例: 1536×1024 キャンバスのドラフト箱 `[176,224,800,864]` → モデル向け `[-288,-592,352,32]`。ブラウザ版 **moss-image-layout-editor** は同じコンパイル方式で JSON を作れる（社区）。
 
 **ComfyUI 側で箱を描いて組む流れ**（公式テンプレ `image_moss_image_t2i_bboxes.json` — テンプレ）:
-`CreateBoundingBoxes`（キャンバスに箱を描画。`BOUNDING_BOX` 出力＋要素リスト）→ `MOSSImageLayoutPrompt`（要素リストを Layout prompt JSON 化）→ サブグラフの `positive_prompt` へ配線。**このリンクを外すと通常テキストプロンプトに戻る**。箱を 1 つ以上使うなら **prompt upsampler/enhancer は `false`**（ON だと JSON が全面的に書き換えられ箱が消える — テンプレ Note 明記）。`character_boxes` 等は自分の箱番号と照合すること（ローカル則・`MOSS-Image/README.md`）。
+`CreateBoundingBoxes`（キャンバスに箱を描画。`BOUNDING_BOX` 出力＋要素リスト）→ `MOSSImageLayoutPrompt`（要素リストを Layout prompt JSON 化）→ サブグラフの `positive_prompt` へ配線。**このリンクを外すと通常テキストプロンプトに戻る**。箱を 1 つ以上使うなら **prompt upsampler/enhancer は `false`**（ON だと JSON が全面的に書き換えられ箱が消える — テンプレ Note 明記）。`character_boxes` 等は自分の箱番号と照合すること（ローカル則・`MOSS-Image/README.md`）。**テンプレの `CreateBoundingBoxes` には公式デモの要素（`MOSS` 大見出し・`MOSS IMAGE PROJECT`・引用文ブロック×3・苔甲冑の騎士 character）がプリセットされている — caption 欄の差し替えだけではこれら items が残り、雑誌風タイポグラフィと騎士が生成に混入する（2026-12-03 実測 `tmp/moss_image_bboxes_00003_.png`）。使う前にプリセット要素を全削除するか、リンクを外して素テキスト運用へ**。
+
+**箱と散文の所有権ルール**（社区 Layout Studio 実測・公式 tips）:
+- **item の caption に画面絶対位置語（`on the left` 等）を書くと散文が箱に勝つ** — キャプションは外見記述に限定し、位置は bbox のみに置く。カメラ・要素間関係（接触など）は `summary.caption` 側へ
+- 箱はガイドであり硬い制約ではない。**追従精度は text 箱 > object/character 箱**。contact 等の関係を保証したい 2 要素は箱を重ねる（object 同士の重なりは可、**text 箱同士の重なりは NG** — 公式 tips）
+- `background` 入力に IMAGE を繋ぐと暗め表示のトレイス盤になる（公式 docs）。生成出力 PNG を LoadImage して繋げば「実構図の上に箱を置く」運用ができる。ComfyUI の出力 PNG にはワークフローが埋め込まれるので、PNG を再ドロップすれば調整済みキャンバスごと復元される（社区実測）
+- Layout 併用の最終生成は CFG 3+（公式短文規定。社区実測では 1MP・2.5 でもテスト可）。`meta` / `palette` は prompt 本文の記述に上書きされうる（社区注記）
+- 反復は seed 固定・1 回に位置か散文のどちらか 1 変更だけ
 
 Layout を直接貼る場合（簡略版ワークフローでも可）: 上の JSON を `CLIPTextEncode (positive)` にそのまま貼り、`EmptyFlux2LatentImage` の寸法を一致させる（ローカル則）。
 
@@ -156,6 +164,7 @@ Layout を直接貼る場合（簡略版ワークフローでも可）: 上の J
   nsfw, worst quality, bad anatomy, watermark, jpeg artifact
   ```
 
+- **NSFW シーン: 推奨文から `nsfw` を除去する**（テンプレ既定文は SFW 前提で `nsfw` を含む。negative 側の `nsfw` が望む内容自体を抑制する — ローカル 2026-12-03 テスト）。残りの `worst quality, bad anatomy, watermark, jpeg artifact` は維持し、避けたい体位・行為の短文ガードのみ必要分追加（ガードの効きは未検証）。
 - SFW 用途なら `nsfw` を positive 側へ回す運用は不要（MOSS の safety 語彙の学習構造は Anima と違う。negative 側で抑制する上記文をそのまま使う — ローカル）。
 - **ネガティブは短く保つ**（ローカル則。公式例には negative を空にする例もある。Anima/SDXL 用の長い negative をそのまま持ち込まない — 社区の一般則「キャプション特化モデルは negative が強すぎると劣化」）。
 - 体位・誤読ガード（混同体位を negative に、`camera, photographer` を抑制、等）は Anima §13 の実務であり **MOSS では未検証**。入れるなら短文で追加して実機確認（社区相当のヒント扱い）。
@@ -253,8 +262,8 @@ MOSS-Image は caption 特化モデル（PE スキルの system prompt が「詳
 
 **ローカル（準拠先）**:
 - `MOSS-Image/README.md` — 導入・ファイル表・パラメータ表・Layout 要点（本スキル §1/§4/§5 のローカル対応）
-- `MOSS-Image/moss_image_t2i_comfyui_20261128.json` — 簡略版（MarkdownNote にモデル表/設定/Layout 書式）
-- `MOSS-Image/moss_image_t2i_official_comfyui_20261128.json` / `moss_image_layout_comfyui_20261128.json` — 公式テンプレ写し（2026-11-28 取得時点。capabilities/limits・レイアウトフロー・PE 注記の Note を内蔵。t2i 写しは 2026-12-03 に実機 ComfyUI 0.46.4 で再保存され、同機で生成成功確認済み — §1 実機構成注記参照）
+- `MOSS-Image/moss_image_t2i_comfyui.json` — 簡略版（MarkdownNote にモデル表/設定/Layout 書式。2026-12-03 に日付なし名へ rename）
+- `MOSS-Image/moss_image_t2i_official_comfyui_20261128.json` / `moss_image_t2i_official_comfyui.json` / `moss_image_layout_comfyui.json` — 公式テンプレ写し（2026-11-28 取得時点。capabilities/limits・レイアウトフロー・PE 注記の Note を内蔵。t2i 写しは 2026-12-03 に実機 ComfyUI 0.46.4 で再保存され、同機で生成成功確認済み — §1 実機構成注記参照。日付付き側が 12-03 初回ラン設定保持の現行版、日付なし official とレイアウト版は 12-03 rename で旧 `_20261128` 名の取得時点状態）
 - `AGENTS.md`（リポジトリ則）/ `prompt/danbooru_tags_reference.md`（タグ綴り用語集）
 - 隣家ガイド: `anima-prompting` スキル（Anima 側の規則。MOSS に無関係な Anima 規則 — qwen_image_vae・score_*・`@artist` 必須論 — を持ち込まないための対照として）
 
