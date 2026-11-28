@@ -1,0 +1,43 @@
+# ECA custom tools — Python dependencies
+#
+# Verified against this machine: Python 3.15.2, win_amd64.
+# Pinned = the exact versions currently installed and verified working.
+#
+# Install:
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# The extra index is only needed so torch resolves to the CPU build
+# (2.15.0+cpu installed here); plain PyPI would pull the CUDA build.
+
+# --- web-search / web-news  (tools/web_search.py) -------------------------
+ddgs==9.16.1
+
+# --- web-fetch  (tools/web_fetch.py) --------------------------------------
+trafilatura==2.3.1      # extraction only; its own downloader is bypassed
+curl-cffi==0.17.0       # Chrome TLS/JA3 impersonation (cp315 wheels exist)
+
+# --- pdf-extract  (tools/pdf_extract.py) ----------------------------------
+# NOTE: NOT currently installed on this machine despite the tool being
+# registered — pdf-extract then fails with its documented 'pypdf is not
+# installed' error. Install it (or uncomment the line below).
+pypdf>=7.2.0            # floor = latest stable, pure-python wheel
+# pypdf[cryptography]   # optional extra: AES-encrypted PDFs
+                        # (cryptography not installed; encrypted PDFs report
+                        # a documented error pointing at this extra)
+
+# --- tagger  (tools/tagger.py, WD EVA02-large tagger, CPU inference) ------
+numpy==2.5.4
+pillow==13.0.0
+timm==1.0.31
+torch==2.15.0+cpu       # +cpu local version only exists on the PyTorch CPU
+                        # index; see install command above
+
+# --- danbooru-tags (tools/danbooru_tags.py) / read-image ------------------
+# stdlib only (urllib, json, base64) — no external requirements.
+
+# --- dev / tests (not required at tool runtime) ---------------------------
+# pytest — tools/tests/test_pdf_extract.py, test_danbooru_tags.py,
+#          test_read_image.py import it. NOT installed; until then run the
+#          unittest-style suites with:
+#            python -m unittest tools.tests.test_web_fetch tools.tests.test_web_search
+#          (the new web tests need no extra deps).
+# pytest>=8
