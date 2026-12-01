@@ -21,6 +21,15 @@
 ;;(setq file-name-coding-system 'utf-8)
 ;;
 
+;; for buffer separator collapse
+(unless (display-graphic-p)
+  (setopt cjk-ambiguous-chars-are-wide nil)
+  (map-char-table
+   (lambda (key value)
+     (when value
+       (set-char-table-range char-width-table key 1)))
+   ambiguous-width-chars))
+
 ;=======================================================================
 ;フォント
 ;=======================================================================
