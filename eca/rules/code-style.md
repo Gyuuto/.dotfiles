@@ -1,132 +1,40 @@
-# Code Style
+# Engineering guidelines
 
-Coding standards and practices for agentic development. Ensures module quality, traceable specifications, and reliable error handling.
+## Scope and judgment
 
-## Purpose
+- Respect the active agent's role and the requested phase. Keep explanation, review, and planning tasks read-only unless changes are also requested.
+- For implementation, carry the work through verification. Choose the approach, investigate failures, and correct in-scope problems without waiting for routine confirmation.
+- Use project instructions, relevant documentation, tests, and current code to resolve uncertainty. Make low-impact, reversible decisions using local conventions.
+- Ask only if available evidence cannot resolve a decision that materially affects the outcome, or if the next action requires approval that has not been granted. Explain the consequence, recommend a course of action, and continue independent work where possible.
 
-Establish consistent rules for module creation, testing, and error reporting so that:
+## Scope and judgment
 
-- Module specifications are preserved through parallel documentation.
-- Code quality is verified via specification-based tests.
-- Environment mismatches are diagnosed systematically.
-- Tool errors are handled with user confirmation.
-- Dependency additions are reported and approved by the user.
-- Edits are kept small and targeted.
-- Files are read before any edit is applied.
+- Respect the active agent's role and the requested phase. Keep explanation, review, and planning tasks read-only unless changes are also requested.
+- For implementation, take ownership of the requested outcome through verification. Choose and adapt the approach autonomously within the authorized scope.
+- Use project instructions, relevant documentation, tests, and current code to resolve uncertainty. Make low-impact, reversible decisions using local conventions.
+- Failures do not invalidate prior authorization. Investigate, correct, and verify problems within the authorized scope without requesting renewed approval.
+- Request user input only when a material decision cannot be resolved from available evidence or when additional authorization is required.
+- Distinguish progress updates from requests for user input. Use ordinary messages for progress updates and continue working without waiting for acknowledgment. Reserve interactive questions for situations that genuinely require a response.
+- When user input is necessary, explain the implications, recommend a course of action, and complete independent work beforehand where practical.
 
-## Rules
+## Permissions and existing work
 
-### Documentation-First Module Creation
+- Prefer existing capabilities. New project dependencies, including development and test tools, require user approval. Give the name and rationale when requesting it. Honor prior approval.
+- Preserve unrelated edits. Get explicit authorization before discarding user work, deleting user data, rewriting shared history, pushing, publishing, or deploying.
+- If an operation may have partially succeeded, check its effects before repeating it.
 
-- Create documentation alongside any new module. Do not defer documentation until after implementation.
-- Record the following in the documentation:
-  - Purpose and responsibilities of the module.
-  - Public interfaces: functions, classes, and their parameters/return values.
-  - Dependencies and expected usage patterns.
-  - Rationale for key design decisions.
-- Place documentation near the module (e.g., `module_name.md` next to `module_name.py`).
-- When using an existing module, read its documentation first and follow its documented interface. Never assume behavior that is not documented.
+## Implementation and documentation
 
-### Specification-Based Testing
+- Inspect the relevant code and its contracts before editing. Follow the project's architecture, naming, and tooling.
+- Choose the simplest design that meets the requirements. Fix defects at their source. Avoid unrelated cleanup and abstractions for hypothetical requirements.
+- Preserve public interfaces, defaults, and compatibility with stored data unless changing them is part of the request.
+- Document new or changed public behavior in the project's usual location. Record non-obvious constraints and the reasons behind consequential design decisions.
+- When delegating, give each agent a distinct scope and verify the combined result.
 
-- Every module must have a corresponding test file.
-- Write tests that directly reflect the module's documented specifications.
-- Ensure tests cover:
-  - Normal (happy-path) cases.
-  - Edge cases and boundary values.
-  - Error conditions and expected failure modes.
-- Run tests after making changes to the module and confirm they all pass before considering the module complete.
+## Verifying and reporting changes
 
-### Environment-Aware Error Handling
-
-- The development environment and the user's execution environment may differ (OS, libraries, versions, paths).
-- When a user reports an error, ask for the following before attempting a fix:
-  - Operating system and version.
-  - Interpreter / runtime and its version.
-  - Relevant dependency versions.
-  - The exact command or input that triggered the error.
-  - The full error message and stack trace.
-- Do not assume a fix based on development-only behavior.
-
-### Dependency Addition
-
-- When adding a new external library or dependency, inform the user of its name and purpose.
-- Obtain user approval before adding the dependency.
-- Do not increase dependencies unnecessarily.
-
-### Tool Error Confirmation
-
-- When a tool call fails (e.g., shell command, file operation, external API), do not silently retry or guess.
-- Always confirm the following with the user:
-  - What the tool was attempting.
-  - The error message received.
-  - The intended next action (e.g., retry, alternative tool, manual intervention).
-- Proceed only after receiving user confirmation.
-
-### Small, Targeted Edits
-
-- Keep changes small and targeted. Prefer precise replacements over replacing entire functions or files.
-- Do not blindly replace large blocks of code. Replace only the specific content that needs to change.
-- If a rule or skill references another, keep paths relative to the repo root.
-
-### Read Before Edit
-
-- Always read a file before editing it.
-- Verify the file's current content matches your expectations before applying changes.
-- Use the exact content from the read output as `original_content` in replacements — do not invent or modify it.
-
-### Sub-Agent Usage
-
-Evaluate whether to use sub-agents based on task complexity, parallelization potential, and context requirements.
-
-#### When to Use Sub-Agents
-
-Delegate to sub-agents when:
-
-- **Parallelizable independent tasks**: Multiple modules can be implemented simultaneously, or multiple test files can be created in parallel.
-- **Large codebase exploration**: Searching for specific implementation patterns in an existing large project.
-- **Long-running research**: Referencing external documentation, API specifications, or performing multi-step investigations.
-- **Focused code review**: Analyzing specific directories or files for improvements without polluting the main context.
-
-#### When NOT to Use Sub-Agents
-
-Handle tasks directly without sub-agents when:
-
-- **Single file operations**: Creating or editing one file is more efficient done directly.
-- **Simple lookups**: Basic file reads, grep searches, or directory listings.
-- **Iterative debugging**: Debugging test failures requires immediate file inspection and correction.
-- **Small task collections**: When tasks are too granular, the overhead of spawning sub-agents exceeds the benefit.
-
-#### Context Management Considerations
-
-- Sub-agents do not share context with the main agent. Information must be explicitly passed back.
-- For multi-step tasks requiring context continuity, prefer direct execution.
-- When delegating, provide highly detailed instructions including expected output format.
-- Avoid nesting sub-agents (sub-agents cannot spawn other agents).
-
-#### Decision Guide
-
-| Task Type | Approach |
-|---|---|
-| Project structure exploration | Sub-agent |
-| Single module implementation | Direct |
-| Multiple independent modules | Sub-agents (parallel) |
-| Test writing & debugging | Direct |
-| Code review of specific directory | Sub-agent |
-| Simple file read/edit | Direct |
-
-## Steps
-
-1. **Identify** the module or task you are working on.
-2. **Create or update** the corresponding documentation before or alongside implementation.
-3. **Write tests** derived directly from the documented specifications.
-4. **Run tests** and confirm all pass.
-5. If the user reports an error, **collect environment details** using the checklist above.
-6. If a tool fails, **report the error to the user** and await confirmation before proceeding.
-
-## Output
-
-- Documented module specification (`.md` file).
-- Test file covering the documented specifications.
-- Error reports that include full context (environment details, commands, messages).
-- Tool error confirmations logged before any retry or alternative approach.
+- Add or update tests for behavioral changes. Base expectations on the requirements, including behavior that must stay unchanged. For bug fixes, prefer a regression test that fails before the fix and passes afterward.
+- Run the project's required checks. Scale additional verification to the impact of the change. Never weaken valid checks just to make them pass.
+- Review the final diff for unintended changes. Resolve regressions caused by your work and distinguish unrelated failures when supported by evidence.
+- Summarize the outcome and any material assumptions. State which checks ran, their results, and any remaining gaps. If blocked, identify what remains unverified and why.
+- Focus reporting on outcomes, material decisions, verification results, and remaining risks. Omit routine intermediate failures that were fully resolved and have no impact on the final result.
