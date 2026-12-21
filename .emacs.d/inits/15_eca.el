@@ -29,3 +29,33 @@
 (setenv "ECA_CHAT_DEFAULT_MODEL" "")
 (setenv "ECA_REWRITE_DEFAULT_MODEL" "")
 (setenv "ECA_COMPLETION_DEFAULT_MODEL" "")
+
+(defun my/eca-chat-backspace (n)
+  "Prevent backward deletion outside the ECA prompt."
+  (interactive "p")
+  (let ((start (eca-chat--prompt-field-start-point)))
+    (when start
+      (cond
+       ;; 選択範囲が入力欄内に収まっている場合のみ削除
+       ((use-region-p)
+        (when (>= (region-beginning) start)
+          (delete-region (region-beginning) (region-end))))
+       ;; 入力欄の先頭を越えない範囲で削除
+       ((and (> (point) start) (> n 0))
+        (delete-region (max start (- (point) n))
+                       (point)))))))
+
+(with-eval-after-load 'eca-chat
+  ;; 送信・改行
+  (keymap-set eca-chat-mode-map "RET"
+              #'eca-chat--key-pressed-newline)
+  (keymap-set eca-chat-mode-map "C-<return>"
+              #'eca-chat--key-pressed-return)
+  (keymap-set eca-chat-mode-map "C-S-<return>"
+              #'eca-chat--key-pressed-queue)
+
+  ;; 入力欄の保護
+  (keymap-set eca-chat-mode-map "DEL"
+              #'my/eca-chat-backspace)
+  (keymap-set eca-chat-mode-map "<backspace>"
+              #'my/eca-chat-backspace))
