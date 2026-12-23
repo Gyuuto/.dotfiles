@@ -1,0 +1,9 @@
+Font=UDEV Gothic NFLG
+FontHeight=10
+Locale=C
+Charset=UTF-8
+ThemeDark=solarized-dark.minttyrc
+BellType=0
+BellTaskbar=no
+Transparency=off
+OldModifyKeys=32

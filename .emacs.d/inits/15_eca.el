@@ -54,6 +54,11 @@
   (keymap-set eca-chat-mode-map "C-S-<return>"
               #'eca-chat--key-pressed-queue)
 
+  (define-key eca-chat-mode-map
+              (kbd "C-^")
+              (lookup-key eca-chat-mode-map
+                          (kbd "C-<return>")))
+
   ;; 入力欄の保護
   (keymap-set eca-chat-mode-map "DEL"
               #'my/eca-chat-backspace)
